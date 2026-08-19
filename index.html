@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>赛博木鱼 · 功德 +1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@300;400;500;600&family=Noto+Serif+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  body {
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(180, 120, 50, 0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 100% 40% at 50% 100%, rgba(60, 25, 8, 0.5) 0%, transparent 60%),
+      linear-gradient(180deg, #1a1410 0%, #0e0a07 100%);
+    font-family: 'Outfit', 'Noto Serif SC', -apple-system, sans-serif;
+    color: #f4e9d8;
+    cursor: pointer;
+    position: relative;
+  }
+
+  /* Ambient floating particles (incense sparks) */
+  .particle {
+    position: absolute;
+    background: radial-gradient(circle, rgba(251, 191, 36, 0.8) 0%, rgba(251, 191, 36, 0) 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: drift linear infinite;
+    bottom: -20px;
+  }
+
+  @keyframes drift {
+    0%   { transform: translateY(0) translateX(0) scale(0.6); opacity: 0; }
+    10%  { opacity: 0.7; }
+    50%  { transform: translateY(-50vh) translateX(20px) scale(1); opacity: 0.6; }
+    90%  { opacity: 0.3; }
+    100% { transform: translateY(-110vh) translateX(-10px) scale(0.4); opacity: 0; }
+  }
+
+  /* Top counter */
+  .top-bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    padding: 36px 20px 20px;
+    text-align: center;
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  .top-label {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.6em;
+    color: #8b7e6a;
+    margin-bottom: 6px;
+    text-indent: 0.6em;
+  }
+
+  .counter {
+    font-family: 'DM Serif Display', 'Noto Serif SC', serif;
+    font-size: 72px;
+    font-weight: 400;
+    color: #fbbf24;
+    text-shadow:
+      0 0 30px rgba(251, 191, 36, 0.4),
+      0 0 60px rgba(251, 191, 36, 0.12);
+    line-height: 1;
+    letter-spacing: 0.02em;
+    transition: transform 0.15s ease-out;
+  }
+
+  .counter.bump { transform: scale(1.08); }
+
+  .counter-sub {
+    font-size: 11px;
+    color: #5a4d3a;
+    letter-spacing: 0.35em;
+    margin-top: 10px;
+    text-indent: 0.35em;
+  }
+
+  /* Fish */
+  .fish-wrap {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 280px;
+    height: 280px;
+    z-index: 5;
+  }
+
+  .fish-svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 30px 50px rgba(0,0,0,0.5));
+    transform-origin: 50% 60%;
+  }
+
+  .fish-wrap.tap .fish-svg {
+    animation: tap 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes tap {
+    0%   { transform: scale(1) rotate(0); }
+    18%  { transform: scale(0.9) rotate(-4deg); }
+    45%  { transform: scale(0.96) rotate(3deg); }
+    70%  { transform: scale(1.02) rotate(-1deg); }
+    100% { transform: scale(1) rotate(0); }
+  }
+
+  /* Breathing halo */
+  .halo {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 420px; height: 420px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(251, 191, 36, 0.1) 0%, rgba(251, 191, 36, 0.03) 40%, transparent 70%);
+    animation: breathe 5s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  @keyframes breathe {
+    0%, 100% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.5; }
+    50%      { transform: translate(-50%, -50%) scale(1.12); opacity: 0.9; }
+  }
+
+  /* Floating text */
+  .float-text {
+    position: fixed;
+    pointer-events: none;
+    font-family: 'Noto Serif SC', serif;
+    font-weight: 500;
+    font-size: 26px;
+    color: rgba(251, 191, 36, 0.92);
+    text-shadow:
+      0 0 24px rgba(251, 191, 36, 0.5),
+      0 2px 6px rgba(0, 0, 0, 0.6);
+    transform: translate(-50%, 0);
+    animation: floatUp 1.7s cubic-bezier(0.2, 0.6, 0.3, 1) forwards;
+    white-space: nowrap;
+    will-change: transform, opacity;
+    z-index: 100;
+  }
+
+  @keyframes floatUp {
+    0%   { transform: translate(-50%, 0)     scale(0.5);  opacity: 0; }
+    12%  { transform: translate(-50%, -8px)  scale(1.18); opacity: 0.95; }
+    28%  { transform: translate(-50%, -22px) scale(1);    opacity: 0.85; }
+    100% { transform: translate(calc(-50% + var(--drift, 0px)), -200px) scale(0.95); opacity: 0; }
+  }
+
+  /* Bottom hint */
+  .bottom {
+    position: fixed;
+    bottom: 28px;
+    left: 0; right: 0;
+    text-align: center;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .hint {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 12px;
+    color: #5a4d3a;
+    letter-spacing: 0.4em;
+    text-indent: 0.4em;
+  }
+
+  .hint .div { color: #3a3020; margin: 0 14px; }
+
+  /* Sound toggle */
+  .sound-toggle {
+    position: fixed;
+    top: 28px; right: 28px;
+    width: 38px; height: 38px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(251, 191, 36, 0.18);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 20;
+    color: #8b7e6a;
+    transition: all 0.2s ease;
+  }
+
+  .sound-toggle:hover {
+    background: rgba(251, 191, 36, 0.1);
+    color: #fbbf24;
+    transform: scale(1.05);
+  }
+
+  .sound-toggle svg { width: 16px; height: 16px; }
+  .sound-toggle.muted { opacity: 0.5; }
+
+  /* Mobile tuning */
+  @media (max-width: 480px) {
+    .counter { font-size: 56px; }
+    .fish-wrap { width: 220px; height: 220px; }
+    .halo { width: 340px; height: 340px; }
+    .top-bar { padding: 28px 16px 16px; }
+    .sound-toggle { top: 18px; right: 18px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="top-label">功　德</div>
+    <div class="counter" id="counter">0</div>
+    <div class="counter-sub">M E R I T　·　静 心 一 击</div>
+  </div>
+
+  <div class="halo"></div>
+
+  <div class="fish-wrap" id="fish">
+    <svg class="fish-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="woodGrad" cx="50%" cy="38%" r="62%">
+          <stop offset="0%"   stop-color="#c28452"/>
+          <stop offset="45%"  stop-color="#8b5a2b"/>
+          <stop offset="100%" stop-color="#3e2412"/>
+        </radialGradient>
+        <radialGradient id="topHollow" cx="50%" cy="25%" r="50%">
+          <stop offset="0%"   stop-color="#1a0d04"/>
+          <stop offset="100%" stop-color="#4a2d15" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="sheen" cx="50%" cy="15%" r="40%">
+          <stop offset="0%"   stop-color="rgba(255, 220, 170, 0.35)"/>
+          <stop offset="100%" stop-color="rgba(255, 220, 170, 0)"/>
+        </radialGradient>
+      </defs>
+
+      <!-- Body shadow under fish -->
+      <ellipse cx="100" cy="172" rx="72" ry="6" fill="rgba(0,0,0,0.35)"/>
+
+      <!-- Main wooden body -->
+      <ellipse cx="100" cy="105" rx="80" ry="68" fill="url(#woodGrad)"/>
+
+      <!-- Top hollow area (darker) -->
+      <ellipse cx="100" cy="92" rx="74" ry="42" fill="url(#topHollow)"/>
+
+      <!-- Wood grain (curved concentric lines) -->
+      <path d="M 28 90  Q 100 86, 172 90"  stroke="rgba(50,25,8,0.45)" stroke-width="0.8" fill="none"/>
+      <path d="M 25 110 Q 100 113, 175 110" stroke="rgba(50,25,8,0.35)" stroke-width="0.8" fill="none"/>
+      <path d="M 30 130 Q 100 127, 170 130" stroke="rgba(50,25,8,0.3)"  stroke-width="0.8" fill="none"/>
+      <path d="M 35 148 Q 100 151, 165 148" stroke="rgba(50,25,8,0.25)" stroke-width="0.8" fill="none"/>
+      <path d="M 40 162 Q 100 164, 160 162" stroke="rgba(50,25,8,0.2)"  stroke-width="0.6" fill="none"/>
+
+      <!-- Top highlight sheen -->
+      <ellipse cx="100" cy="60" rx="55" ry="18" fill="url(#sheen)"/>
+
+      <!-- The slit / mouth (the part you tap) -->
+      <ellipse cx="100" cy="90" rx="40" ry="6" fill="#0a0500"/>
+      <ellipse cx="100" cy="88" rx="38" ry="3" fill="#1c0f04"/>
+      <ellipse cx="100" cy="87.5" rx="34" ry="0.8" fill="rgba(251, 191, 36, 0.2)"/>
+
+      <!-- Mallet on the right -->
+      <g transform="translate(165, 102) rotate(28)">
+        <rect x="-1.8" y="-34" width="3.6" height="52" rx="1.8" fill="#5a3520"/>
+        <rect x="-1.8" y="-34" width="3.6" height="52" rx="1.8" fill="url(#woodGrad)" opacity="0.4"/>
+        <ellipse cx="0" cy="-36" rx="6.5" ry="6" fill="#7a4528"/>
+        <ellipse cx="-1" cy="-37" rx="2" ry="1.5" fill="rgba(255,220,170,0.3)"/>
+      </g>
+
+      <!-- Small carved character hint on the body (like traditional 木鱼) -->
+      <text x="100" y="135" text-anchor="middle" font-family="serif" font-size="11" fill="rgba(20,10,4,0.35)" font-weight="500">禅</text>
+    </svg>
+  </div>
+
+  <div class="bottom">
+    <div class="hint">点 击 任 意 处 累 积 功 德 <span class="div">·</span> 空 格 键 连 击</div>
+  </div>
+
+  <div class="sound-toggle" id="soundToggle" title="开关音效">
+    <svg id="iconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+    </svg>
+  </div>
+
+  <script>
+    const counter = document.getElementById('counter');
+    const fish = document.getElementById('fish');
+    const soundToggle = document.getElementById('soundToggle');
+    let count = 0;
+    let soundOn = true;
+    let audioCtx = null;
+
+    const messages = [
+      '功德 +1',
+      '离下班更近 1 秒',
+      '烦恼 -1',
+      '福报 +1',
+      '业障 -1',
+      '心静 +1',
+      '内耗 -1',
+      '浮躁 -1',
+      '平静 +1',
+    ];
+
+    // Synthesize a soft wooden "tuk" sound
+    function playTok() {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+
+        // Body: short woody thump
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const filter = audioCtx.createBiquadFilter();
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(900, now);
+        filter.frequency.exponentialRampToValueAtTime(140, now + 0.09);
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(200, now);
+        osc.frequency.exponentialRampToValueAtTime(55, now + 0.07);
+
+        gain.gain.setValueAtTime(0, now);
+        gain.gain.linearRampToValueAtTime(0.35, now + 0.004);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.2);
+
+        // Attack click
+        const click = audioCtx.createOscillator();
+        const clickGain = audioCtx.createGain();
+        click.type = 'triangle';
+        click.frequency.setValueAtTime(1400, now);
+        click.frequency.exponentialRampToValueAtTime(400, now + 0.015);
+        clickGain.gain.setValueAtTime(0.07, now);
+        clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
+        click.connect(clickGain);
+        clickGain.connect(audioCtx.destination);
+        click.start(now);
+        click.stop(now + 0.03);
+      } catch (e) {
+        // Audio not supported, fail silent
+      }
+    }
+
+    function spawnText(x, y) {
+      const text = document.createElement('div');
+      text.className = 'float-text';
+      text.textContent = messages[Math.floor(Math.random() * messages.length)];
+      text.style.left = x + 'px';
+      text.style.top  = y + 'px';
+      text.style.setProperty('--drift', (Math.random() * 80 - 40) + 'px');
+      text.style.fontSize = (22 + Math.random() * 10) + 'px';
+      document.body.appendChild(text);
+      setTimeout(() => text.remove(), 1800);
+    }
+
+    function bumpCounter() {
+      counter.classList.remove('bump');
+      void counter.offsetWidth;
+      counter.classList.add('bump');
+      setTimeout(() => counter.classList.remove('bump'), 160);
+    }
+
+    function tapFish() {
+      fish.classList.remove('tap');
+      void fish.offsetWidth;
+      fish.classList.add('tap');
+    }
+
+    function handleTap(x, y) {
+      count++;
+      counter.textContent = count.toLocaleString();
+      bumpCounter();
+      tapFish();
+      playTok();
+      spawnText(x, y);
+    }
+
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('.sound-toggle')) return;
+      handleTap(e.clientX, e.clientY);
+    });
+
+    // Spacebar to tap (great for stress relief, no mouse needed)
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && !e.repeat) {
+        e.preventDefault();
+        const rect = fish.getBoundingClientRect();
+        const x = rect.left + rect.width / 2 + (Math.random() - 0.5) * 80;
+        const y = rect.top  + rect.height / 2 + (Math.random() - 0.5) * 50;
+        handleTap(x, y);
+      }
+    });
+
+    soundToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      soundOn = !soundOn;
+      soundToggle.classList.toggle('muted', !soundOn);
+      // Update icon
+      soundToggle.innerHTML = soundOn
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>';
+    });
+
+    // Ambient incense particles
+    function spawnParticle() {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = (Math.random() * 100) + 'vw';
+      p.style.width = p.style.height = (2 + Math.random() * 3) + 'px';
+      p.style.animationDuration = (10 + Math.random() * 10) + 's';
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 22000);
+    }
+    setInterval(spawnParticle, 700);
+    for (let i = 0; i < 6; i++) setTimeout(spawnParticle, i * 250);
+  </script>
+</body>
+</html>
